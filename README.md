@@ -353,6 +353,9 @@ OMP profiles have separate extension directories. For `omp --profile work`,
 install under `~/.omp/profiles/work/agent/extensions/`, not the default
 `~/.omp/agent/extensions/`. Restart OMP after installing or updating the bridge.
 
+Do not link individual files into a directory that already points to
+`integrations/omp`. The destination would be the source directory.
+
 ### Claude Code
 
 A [PreToolUse hook](https://docs.anthropic.com/en/docs/claude-code/overview#hooks)
