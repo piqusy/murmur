@@ -844,6 +844,45 @@ function M.delete_all_murmurs()
   end
   return total
 end
+
+-- M.ignore_globally: add the sidecar pattern to git's global excludes file so
+-- sidecars never reach a commit. Returns the excludes path, or nil on failure.
+function M.ignore_globally()
+  local pattern = "*" .. config.options.sidecar_suffix
+  local configured = vim.trim(vim.fn.system({ "git", "config", "--global", "--get", "core.excludesfile" }))
+  local path
+  if vim.v.shell_error == 0 and configured ~= "" then
+    path = vim.fn.expand(configured)
+  else
+    -- git reads this file when core.excludesfile is unset
+    local xdg = vim.env.XDG_CONFIG_HOME
+    path = ((xdg and xdg ~= "") and xdg or vim.fn.expand("~/.config")) .. "/git/ignore"
+  end
+
+  local existing = ""
+  local reader = io.open(path, "r")
+  if reader then
+    existing = reader:read("*a")
+    reader:close()
+  end
+  if vim.tbl_contains(vim.split(existing, "\n", { plain = true }), pattern) then
+    vim.notify("murmur: " .. pattern .. " is already in " .. path, vim.log.levels.INFO)
+    return path
+  end
+
+  vim.fn.mkdir(vim.fn.fnamemodify(path, ":h"), "p")
+  local writer = io.open(path, "a")
+  if not writer then
+    vim.notify("murmur: could not write " .. path, vim.log.levels.ERROR)
+    return nil
+  end
+  local separator = (existing ~= "" and existing:sub(-1) ~= "\n") and "\n" or ""
+  writer:write(separator .. pattern .. "\n")
+  writer:close()
+  vim.notify("murmur: added " .. pattern .. " to " .. path, vim.log.levels.INFO)
+  return path
+end
+
 -- watcher --------------------------------------------------------------------
 
 local function stop_watcher(bufnr)
@@ -994,6 +1033,7 @@ function M.setup(opts)
   vim.api.nvim_create_user_command("MurmurListAll", function() M.list_all_murmurs() end, {})
   vim.api.nvim_create_user_command("MurmurToggle", function() M.toggle() end, {})
   vim.api.nvim_create_user_command("MurmurMode", function() M.toggle_mode() end, {})
+  vim.api.nvim_create_user_command("MurmurIgnore", function() M.ignore_globally() end, {})
   vim.api.nvim_create_user_command("MurmurClear", function()
     vim.api.nvim_buf_clear_namespace(0, ns_id, 0, -1)
   end, {})

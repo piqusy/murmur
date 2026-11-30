@@ -12,7 +12,8 @@ Inline line and range annotations for Neovim - leave instructions for your AI ag
    ```
    *Other managers: [packer](https://github.com/wbthomason/packer.nvim) `use "piqusy/murmur"`, [vim-plug](https://github.com/junegunn/vim-plug) `Plug 'piqusy/murmur'`, [minpac](https://github.com/k-takata/minpac) `call minpac#add('piqusy/murmur')`*
 
-2. **Ignore sidecar files globally** (one-time, prevents accidental commits):
+2. **Ignore sidecar files globally** (one-time, prevents accidental commits).
+   Run `:MurmurIgnore` in Neovim, or do it by hand:
    ```bash
    echo "*.murmur.json" >> ~/.gitignore_global
    git config --global core.excludesfile ~/.gitignore_global
@@ -92,6 +93,7 @@ Inline line and range annotations for Neovim - leave instructions for your AI ag
 | `:MurmurToggle` | Toggle content visibility (sign stays) |
 | `:MurmurMode` | Toggle box ↔ inline render mode |
 | `:MurmurClear` | Clear all murmur extmarks in the buffer (visual only) |
+| `:MurmurIgnore` | Add `*.murmur.json` to git's global excludes file (`core.excludesfile`, or `~/.config/git/ignore` when unset) |
 
 ## Configuration
 
