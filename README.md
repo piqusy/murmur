@@ -17,6 +17,7 @@ Inline line and range annotations for Neovim - leave instructions for your AI ag
    echo "*.murmur.json" >> ~/.gitignore_global
    git config --global core.excludesfile ~/.gitignore_global
    ```
+   Skip this step only if you want sidecars committed and shared.
 
 3. **Pick ONE AI harness integration** — install the matching hook/tools:
 
@@ -288,7 +289,7 @@ read hooks and write tools. The extension ships in this repo at
 
 | File | Installs to | Purpose |
 |---|---|---|
-| [`integrations/omp/index.ts`](integrations/omp/index.ts) | `~/.omp/agent/extensions/murmur/index.ts` | Echo extension: `before_agent_start` hook + `read_murmur`/`add_murmur`/`delete_file_murmurs`/`delete_all_murmurs` tools + `/murmur-scan` command |
+| [`integrations/omp/index.ts`](integrations/omp/index.ts) | `~/.omp/agent/extensions/murmur/index.ts` | Echo extension: `before_agent_start` hook + `read_murmur`/`add_murmur`/`delete_murmur`/`delete_file_murmurs`/`delete_all_murmurs` tools + `/murmur-address` command |
 | [`integrations/omp/package.json`](integrations/omp/package.json) | `~/.omp/agent/extensions/murmur/package.json` | Extension manifest (`"pi": {"extensions": ["./index.ts"]}`) |
 
 **What it does:**
@@ -305,15 +306,17 @@ read hooks and write tools. The extension ships in this repo at
    `<filepath>.murmur.json` and returns formatted murmurs or
    `"No murmurs for <file>. Clear to edit."`
 
-3. **`/murmur-scan` slash command** — manual rescan that reports how many
-   sidecar files exist in the project.
+3. **`/murmur-address` slash command** — sends every murmur in the project to
+   the agent, which addresses them one by one and then offers to delete the
+   completed ones.
 
 4. **`add_murmur` tool** (write) — appends a murmur to a file's sidecar with
    automatic UUID, timestamp, and anchor extraction. The Neovim file watcher
    re-renders on change.
 
-5. **`delete_file_murmurs` / `delete_all_murmurs` tools** (write) — remove a
-   single file's sidecar or all sidecars in the project.
+5. **`delete_murmur` / `delete_file_murmurs` / `delete_all_murmurs` tools**
+   (write) — remove one murmur by id, a single file's sidecar, or all sidecars
+   in the project.
 
 6. **`tool_call` preflight** — a new or changed annotation on a targeted file
    blocks targeted `read` / `edit` / `write` / `multiedit` operations until the

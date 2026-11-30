@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- OMP `/murmur-address` slash command: the agent addresses every murmur in the project one by one, then offers to delete the completed ones.
+- OMP `delete_murmur` tool: removes one murmur by id and deletes the sidecar when none remain.
+- `:MurmurIgnore` command: adds the sidecar pattern to git's global excludes file.
+
+### Removed
+- OMP `/murmur-scan` slash command. Use `/murmur-address`, or the `scan_murmurs` tool for a count.
+
 ## [0.5.1] — 2026-11-19
 
 ### Changed
